@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyWrite Quick Actions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .popup-container {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            max-height: 490px;
+        }
+
+        .popup-header {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            -webkit-app-region: drag;
+        }
+
+        .popup-title {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            -webkit-app-region: no-drag;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .text-preview {
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-preview-label {
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .text-preview-content {
+            color: #ccc;
+            font-size: 12px;
+            line-height: 1.4;
+            max-height: 40px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tools-grid {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .tool-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .tool-btn:active {
+            transform: translateY(0);
+        }
+
+        .tool-btn.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .tool-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .tool-label {
+            color: #fff;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .result-section {
+            display: none;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-label {
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .result-content {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 10px;
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.5;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .result-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .copy-btn:hover {
+            background: #6366f1;
+        }
+
+        .close-result-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .close-result-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #888;
+        }
+
+        .loading-spinner.show {
+            display: block;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="popup-container">
+        <div class="popup-header">
+            <span class="popup-title">AnyWrite Quick Actions</span>
+            <button class="close-btn" id="closeBtn">&times;</button>
+        </div>
+
+        <div class="text-preview">
+            <div class="text-preview-label">Selected Text</div>
+            <div class="text-preview-content" id="textPreview">Loading...</div>
+        </div>
+
+        <div class="tools-grid" id="toolsGrid">
+            <button class="tool-btn" data-feature="magic-fix">
+                <span class="tool-icon">&#10024;</span>
+                <span class="tool-label">Magic Fix</span>
+            </button>
+            <button class="tool-btn" data-feature="check-grammar">
+                <span class="tool-icon">&#128221;</span>
+                <span class="tool-label">Grammar</span>
+            </button>
+            <button class="tool-btn" data-feature="rewrite">
+                <span class="tool-icon">&#128260;</span>
+                <span class="tool-label">Rewrite</span>
+            </button>
+            <button class="tool-btn" data-feature="concise">
+                <span class="tool-icon">&#9986;</span>
+                <span class="tool-label">Concise</span>
+            </button>
+            <button class="tool-btn" data-feature="expand">
+                <span class="tool-icon">&#128214;</span>
+                <span class="tool-label">Expand</span>
+            </button>
+            <button class="tool-btn" data-feature="summarize">
+                <span class="tool-icon">&#128203;</span>
+                <span class="tool-label">Summarize</span>
+            </button>
+            <button class="tool-btn" data-feature="formal">
+                <span class="tool-icon">&#128084;</span>
+                <span class="tool-label">Formal</span>
+            </button>
+            <button class="tool-btn" data-feature="casual">
+                <span class="tool-icon">&#128075;</span>
+                <span class="tool-label">Casual</span>
+            </button>
+            <button class="tool-btn" data-feature="translate-fa">
+                <span class="tool-icon">&#127470;&#127479;</span>
+                <span class="tool-label">Persian</span>
+            </button>
+            <button class="tool-btn" data-feature="translate-en">
+                <span class="tool-icon">&#127482;&#127480;</span>
+                <span class="tool-label">English</span>
+            </button>
+            <button class="tool-btn" data-feature="emojify">
+                <span class="tool-icon">&#128522;</span>
+                <span class="tool-label">Emojify</span>
+            </button>
+            <button class="tool-btn" data-feature="ask-ai">
+                <span class="tool-icon">&#129302;</span>
+                <span class="tool-label">Ask AI</span>
+            </button>
+        </div>
+
+        <div class="loading-spinner" id="loadingSpinner">
+            Processing...
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="result-label">Result</div>
+            <div class="result-content" id="resultContent"></div>
+            <div class="result-actions">
+                <button class="result-btn copy-btn" id="copyBtn">Copy to Clipboard</button>
+                <button class="result-btn close-result-btn" id="closeResultBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { ipcRenderer } = require('electron');
+
+        let currentText = '';
+        let resultText = '';
+
+        const textPreview = document.getElementById('textPreview');
+        const toolsGrid = document.getElementById('toolsGrid');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultSection = document.getElementById('resultSection');
+        const resultContent = document.getElementById('resultContent');
+        const closeBtn = document.getElementById('closeBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const closeResultBtn = document.getElementById('closeResultBtn');
+
+        // Receive clipboard text from main process
+        ipcRenderer.on('clipboard-text', (event, text) => {
+            currentText = text;
+            textPreview.textContent = text.length > 100 ? text.substring(0, 100) + '...' : text;
+        });
+
+        // Close popup
+        closeBtn.addEventListener('click', () => {
+            ipcRenderer.send('close-popup');
+        });
+
+        // Close with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                ipcRenderer.send('close-popup');
+            }
+        });
+
+        // Tool button clicks
+        toolsGrid.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.tool-btn');
+            if (!btn || !currentText) return;
+
+            const feature = btn.dataset.feature;
+            await processText(feature);
+        });
+
+        async function processText(feature) {
+            // Show loading
+            toolsGrid.style.display = 'none';
+            loadingSpinner.classList.add('show');
+            resultSection.classList.remove('show');
+
+            try {
+                let endpoint = '/api/feature';
+                let body = { feature, text: currentText };
+
+                // Handle special cases
+                if (feature === 'formal' || feature === 'casual') {
+                    body.feature = 'change-tone';
+                    body.tone = feature;
+                } else if (feature === 'translate-fa') {
+                    body.feature = 'translate';
+                    body.targetLang = 'Persian / Farsi';
+                } else if (feature === 'translate-en') {
+                    body.feature = 'translate';
+                    body.targetLang = 'English';
+                }
+
+                const response = await fetch(`http://localhost:3000${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json();
+
+                if (data.ok && data.resultText) {
+                    resultText = data.resultText;
+                    resultContent.textContent = resultText;
+                    loadingSpinner.classList.remove('show');
+                    resultSection.classList.add('show');
+                } else {
+                    throw new Error(data.error || 'Processing failed');
+                }
+            } catch (error) {
+                resultContent.textContent = 'Error: ' + error.message;
+                loadingSpinner.classList.remove('show');
+                resultSection.classList.add('show');
+            }
+        }
+
+        // Copy result
+        copyBtn.addEventListener('click', () => {
+            if (resultText) {
+                ipcRenderer.send('copy-to-clipboard', resultText);
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy to Clipboard';
+                    ipcRenderer.send('close-popup');
+                }, 500);
+            }
+        });
+
+        // Close result and show tools again
+        closeResultBtn.addEventListener('click', () => {
+            resultSection.classList.remove('show');
+            toolsGrid.style.display = 'grid';
+        });
+    </script>
+</body>
+</html>

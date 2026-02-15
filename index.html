@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyWrite — AI Writing Assistant</title>
+    <meta name="description" content="AnyWrite is your AI-powered writing companion. Fix grammar, rewrite, translate, and generate content.">
+    <link rel="icon" href="hero-icon.webp" type="image/webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav">
+    <div class="nav__inner">
+        <a href="#" class="nav__brand">
+            <img src="hero-icon.webp" alt="" class="nav__logo">
+            <span class="nav__name">AnyWrite</span>
+        </a>
+        <div class="nav__links" id="nav-links">
+            <a href="#hero" class="nav__link nav__link--active">Try It</a>
+            <a href="#features" class="nav__link">Features</a>
+            <a href="#download" class="nav__link">Download</a>
+            <a href="#faq" class="nav__link">FAQ</a>
+        </div>
+        <div class="nav__right">
+            <a href="#hero" class="nav__cta">Open Editor</a>
+            <button class="nav__burger" id="nav-toggle" aria-label="Menu"><span></span><span></span></button>
+        </div>
+    </div>
+</nav>
+
+<!-- Animated Background -->
+<div class="bg-gradient"></div>
+<div class="bg-grain"></div>
+<canvas id="bg-stream" class="bg-stream"></canvas>
+<div class="bg-tint"></div>
+
+<div class="app">
+    <!-- Hero / Header -->
+    <header class="hero" id="hero">
+        <div class="hero__brand">
+            <img src="hero-icon.webp" alt="AnyWrite" class="hero__icon" />
+            <h1 class="wordmark">
+                <span class="wordmark__any">any</span><span class="wordmark__write" id="wordmark-write"></span><span class="wordmark__caret"></span>
+            </h1>
+        </div>
+        <p class="hero__tagline">Watch your words transform in real time</p>
+    </header>
+
+    <!-- Live Polish Demo Section -->
+    <section class="polish-demo">
+        <div class="polish-demo__header">
+            <div class="polish-demo__label polish-demo__label--raw">
+                <span class="label-dot label-dot--raw"></span>
+                Raw
+            </div>
+            <button type="button" class="polish-btn" id="polish-btn">
+                <span class="polish-btn__shimmer"></span>
+                <span class="polish-btn__text">Polish It</span>
+            </button>
+            <div class="polish-demo__label polish-demo__label--polished">
+                <span class="label-dot label-dot--polished"></span>
+                Polished
+            </div>
+        </div>
+
+        <div class="polish-stage">
+            <!-- Left: Raw text -->
+            <div class="polish-pane polish-pane--raw">
+                <div class="pane-inner">
+                    <textarea
+                        id="raw-input"
+                        class="raw-textarea"
+                        placeholder="Type or paste rough text here..."
+                        spellcheck="false"
+                    ></textarea>
+                    <div class="pane-footer">
+                        <span class="char-count" id="char-count">0 chars</span>
+                        <div class="voice-input-group">
+                            <select id="voice-lang" class="voice-lang-select" title="Voice language">
+                                <option value="en-US">&#x1F1FA;&#x1F1F8; EN</option><option value="en-GB">&#x1F1EC;&#x1F1E7; EN</option><option value="fa-IR">&#x1F1EE;&#x1F1F7; FA</option><option value="ar-SA">&#x1F1F8;&#x1F1E6; AR</option><option value="es-ES">&#x1F1EA;&#x1F1F8; ES</option><option value="fr-FR">&#x1F1EB;&#x1F1F7; FR</option><option value="de-DE">&#x1F1E9;&#x1F1EA; DE</option><option value="it-IT">&#x1F1EE;&#x1F1F9; IT</option><option value="pt-BR">&#x1F1E7;&#x1F1F7; PT</option><option value="ru-RU">&#x1F1F7;&#x1F1FA; RU</option><option value="zh-CN">&#x1F1E8;&#x1F1F3; ZH</option><option value="ja-JP">&#x1F1EF;&#x1F1F5; JA</option><option value="ko-KR">&#x1F1F0;&#x1F1F7; KO</option><option value="tr-TR">&#x1F1F9;&#x1F1F7; TR</option><option value="hi-IN">&#x1F1EE;&#x1F1F3; HI</option><option value="nl-NL">&#x1F1F3;&#x1F1F1; NL</option>
+                            </select>
+                            <button type="button" class="btn-voice" id="btn-voice" aria-label="Voice input" title="Speak">
+                                <span class="btn-voice__icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
+                                <span class="btn-voice__bars"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></span>
+                                <span class="btn-voice__text">Mic</span>
+                            </button>
+                        </div>
+                        <button type="button" class="btn-icon btn-clear" id="btn-clear" title="Clear">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Transform divider -->
+            <div class="polish-divider">
+                <div class="divider-line"></div>
+                <div class="divider-icon" id="divider-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- Right: Polished output -->
+            <div class="polish-pane polish-pane--polished">
+                <div class="pane-inner">
+                    <div class="polished-output" id="polished-output">
+                        <span class="output-placeholder">Your polished text will appear here<span class="placeholder-caret"></span></span>
+                    </div>
+                    <div class="pane-footer">
+                        <span class="polish-status" id="polish-status"></span>
+                        <button type="button" class="btn-icon btn-copy" id="btn-copy" title="Copy" disabled>
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="9" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M11 5V3.5A1.5 1.5 0 009.5 2h-6A1.5 1.5 0 002 3.5v6A1.5 1.5 0 003.5 11H5" stroke="currentColor" stroke-width="1.5"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Selector: Writing Tools -->
+    <section class="features">
+        <div class="features__row">
+            <button type="button" class="feature-chip feature-chip--active" data-feature="magic-fix">
+                <span class="feature-chip__dot"></span>
+                &#x2728; Magic Fix
+            </button>
+            <button type="button" class="feature-chip feature-chip--magic" data-feature="magic-write">
+                <span class="feature-chip__dot"></span>
+                &#x1FA84; Magic Write
+            </button>
+            <button type="button" class="feature-chip" data-feature="rewrite">
+                <span class="feature-chip__dot"></span>
+                &#x1F504; Rewrite
+            </button>
+            <button type="button" class="feature-chip" data-feature="concise">
+                <span class="feature-chip__dot"></span>
+                &#x2702;&#xFE0F; Concise
+            </button>
+            <button type="button" class="feature-chip" data-feature="expand">
+                <span class="feature-chip__dot"></span>
+                &#x1F4D6; Expand
+            </button>
+            <button type="button" class="feature-chip" data-feature="check-grammar">
+                <span class="feature-chip__dot"></span>
+                &#x1F4DD; Grammar
+            </button>
+            <button type="button" class="feature-chip" data-feature="change-tone">
+                <span class="feature-chip__dot"></span>
+                &#x1F3AD; Tone
+            </button>
+            <button type="button" class="feature-chip" data-feature="translate">
+                <span class="feature-chip__dot"></span>
+                &#x1F30D; Translate
+            </button>
+            <button type="button" class="feature-chip" data-feature="summarize">
+                <span class="feature-chip__dot"></span>
+                &#x1F4CB; Summarize
+            </button>
+            <button type="button" class="feature-chip" data-feature="emojify">
+                <span class="feature-chip__dot"></span>
+                &#x1F60A; Emojify
+            </button>
+            <button type="button" class="feature-chip" data-feature="versify">
+                <span class="feature-chip__dot"></span>
+                &#x1F4DC; Versify
+            </button>
+            <button type="button" class="feature-chip" data-feature="continue">
+                <span class="feature-chip__dot"></span>
+                &#x27A1;&#xFE0F; Continue
+            </button>
+        </div>
+
+        <!-- Tone sub-options -->
+        <div class="sub-options" id="tone-options" hidden>
+            <button type="button" class="sub-chip" data-tone="formal">Formal</button>
+            <button type="button" class="sub-chip" data-tone="casual">Casual</button>
+            <button type="button" class="sub-chip" data-tone="friendly">Friendly</button>
+            <button type="button" class="sub-chip" data-tone="professional">Professional</button>
+            <button type="button" class="sub-chip" data-tone="playful">Playful</button>
+            <button type="button" class="sub-chip" data-tone="academic">Academic</button>
+        </div>
+
+        <!-- Language sub-options with flags -->
+        <div class="sub-options lang-grid" id="lang-options" hidden>
+            <button type="button" class="lang-chip" data-lang="en-US" title="English (US)"><span class="lang-chip__flag">&#x1F1FA;&#x1F1F8;</span><span class="lang-chip__code">EN</span></button>
+            <button type="button" class="lang-chip" data-lang="en-GB" title="English (UK)"><span class="lang-chip__flag">&#x1F1EC;&#x1F1E7;</span><span class="lang-chip__code">EN</span></button>
+            <button type="button" class="lang-chip" data-lang="es-ES" title="Spanish (Spain)"><span class="lang-chip__flag">&#x1F1EA;&#x1F1F8;</span><span class="lang-chip__code">ES</span></button>
+            <button type="button" class="lang-chip" data-lang="es-MX" title="Spanish (Mexico)"><span class="lang-chip__flag">&#x1F1F2;&#x1F1FD;</span><span class="lang-chip__code">ES</span></button>
+            <button type="button" class="lang-chip" data-lang="fr-FR" title="French (France)"><span class="lang-chip__flag">&#x1F1EB;&#x1F1F7;</span><span class="lang-chip__code">FR</span></button>
+            <button type="button" class="lang-chip" data-lang="fr-CA" title="French (Canada)"><span class="lang-chip__flag">&#x1F1E8;&#x1F1E6;</span><span class="lang-chip__code">FR</span></button>
+            <button type="button" class="lang-chip" data-lang="de-DE" title="German"><span class="lang-chip__flag">&#x1F1E9;&#x1F1EA;</span><span class="lang-chip__code">DE</span></button>
+            <button type="button" class="lang-chip" data-lang="it-IT" title="Italian"><span class="lang-chip__flag">&#x1F1EE;&#x1F1F9;</span><span class="lang-chip__code">IT</span></button>
+            <button type="button" class="lang-chip" data-lang="pt-PT" title="Portuguese (Portugal)"><span class="lang-chip__flag">&#x1F1F5;&#x1F1F9;</span><span class="lang-chip__code">PT</span></button>
+            <button type="button" class="lang-chip" data-lang="pt-BR" title="Portuguese (Brazil)"><span class="lang-chip__flag">&#x1F1E7;&#x1F1F7;</span><span class="lang-chip__code">PT</span></button>
+            <button type="button" class="lang-chip" data-lang="nl-NL" title="Dutch"><span class="lang-chip__flag">&#x1F1F3;&#x1F1F1;</span><span class="lang-chip__code">NL</span></button>
+            <button type="button" class="lang-chip" data-lang="sv-SE" title="Swedish"><span class="lang-chip__flag">&#x1F1F8;&#x1F1EA;</span><span class="lang-chip__code">SV</span></button>
+            <button type="button" class="lang-chip" data-lang="no-NO" title="Norwegian"><span class="lang-chip__flag">&#x1F1F3;&#x1F1F4;</span><span class="lang-chip__code">NO</span></button>
+            <button type="button" class="lang-chip" data-lang="da-DK" title="Danish"><span class="lang-chip__flag">&#x1F1E9;&#x1F1F0;</span><span class="lang-chip__code">DA</span></button>
+            <button type="button" class="lang-chip" data-lang="fi-FI" title="Finnish"><span class="lang-chip__flag">&#x1F1EB;&#x1F1EE;</span><span class="lang-chip__code">FI</span></button>
+            <button type="button" class="lang-chip" data-lang="pl-PL" title="Polish"><span class="lang-chip__flag">&#x1F1F5;&#x1F1F1;</span><span class="lang-chip__code">PL</span></button>
+            <button type="button" class="lang-chip" data-lang="cs-CZ" title="Czech"><span class="lang-chip__flag">&#x1F1E8;&#x1F1FF;</span><span class="lang-chip__code">CZ</span></button>
+            <button type="button" class="lang-chip" data-lang="ro-RO" title="Romanian"><span class="lang-chip__flag">&#x1F1F7;&#x1F1F4;</span><span class="lang-chip__code">RO</span></button>
+            <button type="button" class="lang-chip" data-lang="tr-TR" title="Turkish"><span class="lang-chip__flag">&#x1F1F9;&#x1F1F7;</span><span class="lang-chip__code">TR</span></button>
+            <button type="button" class="lang-chip" data-lang="ru-RU" title="Russian"><span class="lang-chip__flag">&#x1F1F7;&#x1F1FA;</span><span class="lang-chip__code">RU</span></button>
+            <button type="button" class="lang-chip" data-lang="uk-UA" title="Ukrainian"><span class="lang-chip__flag">&#x1F1FA;&#x1F1E6;</span><span class="lang-chip__code">UA</span></button>
+            <button type="button" class="lang-chip" data-lang="el-GR" title="Greek"><span class="lang-chip__flag">&#x1F1EC;&#x1F1F7;</span><span class="lang-chip__code">EL</span></button>
+            <button type="button" class="lang-chip" data-lang="hi-IN" title="Hindi"><span class="lang-chip__flag">&#x1F1EE;&#x1F1F3;</span><span class="lang-chip__code">HI</span></button>
+            <button type="button" class="lang-chip" data-lang="ur-PK" title="Urdu"><span class="lang-chip__flag">&#x1F1F5;&#x1F1F0;</span><span class="lang-chip__code">UR</span></button>
+            <button type="button" class="lang-chip" data-lang="fa-IR" title="Persian"><span class="lang-chip__flag">&#x1F1EE;&#x1F1F7;</span><span class="lang-chip__code">FA</span></button>
+            <button type="button" class="lang-chip" data-lang="ar-SA" title="Arabic"><span class="lang-chip__flag">&#x1F1F8;&#x1F1E6;</span><span class="lang-chip__code">AR</span></button>
+            <button type="button" class="lang-chip" data-lang="he-IL" title="Hebrew"><span class="lang-chip__flag">&#x1F1EE;&#x1F1F1;</span><span class="lang-chip__code">HE</span></button>
+            <button type="button" class="lang-chip" data-lang="ja-JP" title="Japanese"><span class="lang-chip__flag">&#x1F1EF;&#x1F1F5;</span><span class="lang-chip__code">JA</span></button>
+            <button type="button" class="lang-chip" data-lang="zh-CN" title="Chinese (Simplified)"><span class="lang-chip__flag">&#x1F1E8;&#x1F1F3;</span><span class="lang-chip__code">ZH</span></button>
+            <button type="button" class="lang-chip" data-lang="zh-TW" title="Chinese (Traditional)"><span class="lang-chip__flag">&#x1F1F9;&#x1F1FC;</span><span class="lang-chip__code">ZH</span></button>
+            <button type="button" class="lang-chip" data-lang="ko-KR" title="Korean"><span class="lang-chip__flag">&#x1F1F0;&#x1F1F7;</span><span class="lang-chip__code">KO</span></button>
+            <button type="button" class="lang-chip" data-lang="id-ID" title="Indonesian"><span class="lang-chip__flag">&#x1F1EE;&#x1F1E9;</span><span class="lang-chip__code">ID</span></button>
+            <button type="button" class="lang-chip" data-lang="th-TH" title="Thai"><span class="lang-chip__flag">&#x1F1F9;&#x1F1ED;</span><span class="lang-chip__code">TH</span></button>
+            <button type="button" class="lang-chip" data-lang="vi-VN" title="Vietnamese"><span class="lang-chip__flag">&#x1F1FB;&#x1F1F3;</span><span class="lang-chip__code">VI</span></button>
+            <button type="button" class="lang-chip" data-lang="ms-MY" title="Malay"><span class="lang-chip__flag">&#x1F1F2;&#x1F1FE;</span><span class="lang-chip__code">MS</span></button>
+        </div>
+    </section>
+
+    <!-- Communication Tools -->
+    <section class="comm-section">
+        <div class="comm-row">
+            <button type="button" class="comm-btn" data-feature="ask-ai">
+                <span class="comm-btn__icon">&#x1F916;</span>
+                <span class="comm-btn__label">Ask AI</span>
+            </button>
+            <button type="button" class="comm-btn" data-feature="smart-reply">
+                <span class="comm-btn__icon">&#x1F4AC;</span>
+                <span class="comm-btn__label">Smart Reply</span>
+            </button>
+            <button type="button" class="comm-btn" data-feature="email-writer">
+                <span class="comm-btn__icon">&#x1F4E7;</span>
+                <span class="comm-btn__label">Email Writer</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Auto-demo showcase -->
+    <section class="showcase" id="showcase">
+        <h2 class="showcase__title">See it in action</h2>
+        <div class="showcase__stage">
+            <div class="showcase__before" id="showcase-before"></div>
+            <div class="showcase__arrow">
+                <div class="arrow-pulse"></div>
+            </div>
+            <div class="showcase__after" id="showcase-after"></div>
+        </div>
+        <p class="showcase__caption" id="showcase-caption"></p>
+    </section>
+
+    <!-- Proof bar (from dev2) -->
+    <div class="hero__proof">
+        <div class="star-row">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="14" height="14"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        </div>
+        <span class="hero__proof-text">500K+ writers</span>
+        <span class="hero__proof-sep">&middot;</span>
+        <span class="hero__proof-text">4.8/5 &middot; 12K+ reviews &middot; 5 platforms</span>
+    </div>
+</div>
+
+<!-- FEATURES GRID (from dev2) -->
+<section class="feat-section" id="features">
+    <div class="feat-section__inner">
+        <span class="tag">15 AI-Powered Tools</span>
+        <h2 class="sec-title">One app. Every writing need.</h2>
+        <p class="sec-sub">From quick grammar fixes to full email drafts — AnyWrite handles it all.</p>
+        <div class="feat-grid">
+            <div class="feat" data-reveal><div class="feat__ico">&#x2728;</div><h3>Magic Fix</h3><p>Fix grammar, spelling & clarity in one click.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1FA84;</div><h3>Magic Write</h3><p>Generate complete text from a simple idea.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4DD;</div><h3>Grammar Check</h3><p>Deep analysis that catches what others miss.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F504;</div><h3>Rewrite</h3><p>Make text clearer and more polished instantly.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F3AD;</div><h3>Change Tone</h3><p>Formal, casual, playful — switch in a tap.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F310;</div><h3>Translate</h3><p>Natural translation to 35+ languages.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x2702;&#xFE0F;</div><h3>Concise</h3><p>Shorten text without losing key information.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4D6;</div><h3>Expand</h3><p>Add depth and supporting details.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x27A1;&#xFE0F;</div><h3>Continue</h3><p>Seamlessly extend your writing.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4CB;</div><h3>Summarize</h3><p>Distill long text into 1-3 sentences.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F60A;</div><h3>Emojify</h3><p>Add perfectly placed emojis to any text.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4DC;</div><h3>Versify</h3><p>Turn prose into beautiful free-verse poetry.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F916;</div><h3>Ask AI</h3><p>Get instant answers to any question.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4AC;</div><h3>Smart Reply</h3><p>Context-aware replies in seconds.</p></div>
+            <div class="feat" data-reveal><div class="feat__ico">&#x1F4E7;</div><h3>Email Writer</h3><p>Professional emails from simple instructions.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- DOWNLOAD (from dev2) -->
+<section class="download" id="download">
+    <div class="download__inner">
+        <span class="tag">Available Everywhere</span>
+        <h2 class="sec-title">Get AnyWrite on every device</h2>
+        <p class="sec-sub">Phone keyboard, desktop app, Chrome extension, or web.</p>
+        <div class="download__row">
+            <a href="https://apps.apple.com/us/app/anywrite-ai-writing-keyboard/id6473675965" class="dl-card" target="_blank" rel="noopener noreferrer"><svg class="dl-card__icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><div><small>Download on the</small><strong>App Store</strong></div></a>
+            <a href="https://play.google.com/store/apps/details?id=aisland.ai.keyboard.assistant.chat.gpt.writing.grammar.check.android" class="dl-card" target="_blank" rel="noopener noreferrer"><svg class="dl-card__icon" viewBox="0 0 24 24"><path fill="#EA4335" d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z"/><path fill="#FBBC04" d="M14.698 12.707l2.302 2.302-10.937 6.333 8.635-8.635z"/><path fill="#4285F4" d="M17.897 9.509l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.691-2.491z"/><path fill="#34A853" d="M5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg><div><small>Get it on</small><strong>Google Play</strong></div></a>
+            <a href="/AnyWrite-Windows.zip" class="dl-card" download><svg class="dl-card__icon" viewBox="0 0 24 24" fill="currentColor"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-13.051-1.851"/></svg><div><small>Download for</small><strong>Windows</strong></div></a>
+            <a href="/AnyWrite-Mac.zip" class="dl-card" download><svg class="dl-card__icon" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg><div><small>Download for</small><strong>macOS</strong></div></a>
+            <a href="/AnyWrite-Chrome-Extension.zip" class="dl-card" download><svg class="dl-card__icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#1a73e8"/><circle cx="12" cy="12" r="10" fill="none" stroke="#4285F4" stroke-width="1.5"/></svg><div><small>Add to</small><strong>Chrome</strong></div></a>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ (from dev2) -->
+<section class="faq" id="faq">
+    <div class="faq__inner">
+        <span class="tag">FAQ</span>
+        <h2 class="sec-title">Common questions</h2>
+        <div class="faq__list">
+            <details class="faq__item"><summary>What is AnyWrite?</summary><div class="faq__ans">AnyWrite is an AI writing assistant with 15+ tools. Available on iOS, Android, Windows, Mac, Chrome, and web.</div></details>
+            <details class="faq__item"><summary>Is it free?</summary><div class="faq__ans">Yes! Core tools are free. Premium unlocks unlimited usage.</div></details>
+            <details class="faq__item"><summary>How many languages?</summary><div class="faq__ans">35+ languages including English, Spanish, French, German, Arabic, Persian, Chinese, Japanese, Korean, and more.</div></details>
+            <details class="faq__item"><summary>Is my data private?</summary><div class="faq__ans">Absolutely. Your text is processed securely, never stored or used for training.</div></details>
+            <details class="faq__item"><summary>What platforms?</summary><div class="faq__ans">iOS, Android, Windows, macOS, Chrome extension, and this web app.</div></details>
+        </div>
+    </div>
+</section>
+
+<!-- FULL FOOTER (from dev2) -->
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <div class="site-footer__top">
+            <div class="site-footer__brand"><img src="hero-icon.webp" alt="" class="site-footer__logo"><span>AnyWrite</span><p>AI writing assistant for every platform.</p></div>
+            <div class="site-footer__cols">
+                <div><h4>Product</h4><a href="#hero">Try Online</a><a href="#features">Features</a><a href="#download">Download</a></div>
+                <div><h4>Company</h4><a href="#faq">FAQ</a><a href="https://anywrite.ai" target="_blank">Website</a></div>
+                <div><h4>Legal</h4><a href="#">Privacy</a><a href="#">Terms</a></div>
+            </div>
+        </div>
+        <div class="site-footer__bottom">&copy; 2025 AnyWrite. All rights reserved.</div>
+    </div>
+</footer>
+
+<!-- Front canvas layer for 3D orbit (renders ABOVE UI when ribbon swings in front) -->
+<canvas id="bg-stream-front" class="bg-stream-front"></canvas>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="alert" aria-live="assertive">
+    <span class="toast__msg" id="toast-msg"></span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+<script>
+(function(){
+    // Nav scroll effect
+    const nav=document.getElementById('main-nav');
+    window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',scrollY>30)},{passive:true});
+
+    // Mobile menu toggle
+    const tog=document.getElementById('nav-toggle'),lnk=document.getElementById('nav-links');
+    tog.addEventListener('click',()=>{lnk.classList.toggle('open');tog.classList.toggle('active')});
+    document.querySelectorAll('.nav__link').forEach(a=>a.addEventListener('click',()=>{lnk.classList.remove('open');tog.classList.remove('active')}));
+
+    // Reveal animation for feature cards
+    const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -30px 0px'});
+    document.querySelectorAll('[data-reveal]').forEach(el=>obs.observe(el));
+
+    // FAQ accordion - only one open at a time
+    document.querySelectorAll('.faq__item').forEach(i=>{i.addEventListener('toggle',()=>{if(i.open)document.querySelectorAll('.faq__item').forEach(o=>{if(o!==i)o.open=false})})});
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}})});
+
+    // Active nav link on scroll
+    const sections=document.querySelectorAll('section[id]');
+    window.addEventListener('scroll',()=>{let cur='';sections.forEach(s=>{if(scrollY>=s.offsetTop-120)cur=s.id});document.querySelectorAll('.nav__link').forEach(l=>{l.classList.toggle('nav__link--active',l.getAttribute('href')==='#'+cur)})},{passive:true});
+})();
+</script>
+</body>
+</html>
